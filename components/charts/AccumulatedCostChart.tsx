@@ -35,14 +35,14 @@ export default function AccumulatedCostChart({ animalCost, feedRecords, expenses
     );
   }
 
-  let accumulated = animalCost;
-  const data = events.map((e) => {
-    accumulated += e.amount;
-    return {
+  const data = events.reduce<{ date: string; total: number }[]>((acc, e) => {
+    const previousTotal = acc.length > 0 ? acc[acc.length - 1].total : animalCost;
+    acc.push({
       date: e.date.toLocaleDateString("en", { month: "short", day: "numeric" }),
-      total: parseFloat(accumulated.toFixed(2)),
-    };
-  });
+      total: parseFloat((previousTotal + e.amount).toFixed(2)),
+    });
+    return acc;
+  }, []);
 
   return (
     <ResponsiveContainer width="100%" height={220}>

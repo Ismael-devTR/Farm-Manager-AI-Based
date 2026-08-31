@@ -1,19 +1,26 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useSyncExternalStore } from "react";
 import { login } from "@/lib/auth.actions";
 import { getDictionary } from "@/locales";
-import { useState, useEffect } from "react";
 import type { Locale } from "@/locales";
+
+function subscribe() {
+  return () => {};
+}
+
+function getLocaleSnapshot(): Locale {
+  const match = document.cookie.match(/NEXT_LOCALE=([^;]+)/);
+  return match?.[1] === "en" ? "en" : "es";
+}
+
+function getServerLocaleSnapshot(): Locale {
+  return "es";
+}
 
 export default function LoginPage() {
   const [state, action, pending] = useActionState(login, {});
-  const [locale, setLocale] = useState<Locale>("es");
-
-  useEffect(() => {
-    const match = document.cookie.match(/NEXT_LOCALE=([^;]+)/);
-    if (match?.[1] === "en") setLocale("en");
-  }, []);
+  const locale = useSyncExternalStore(subscribe, getLocaleSnapshot, getServerLocaleSnapshot);
 
   const t = getDictionary(locale).auth;
 

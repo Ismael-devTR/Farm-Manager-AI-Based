@@ -42,14 +42,14 @@ export default function FeedProjectionChart({
     (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
   );
 
-  let cumulative = 0;
-  const actualPoints: ChartPoint[] = sorted.map((r) => {
-    cumulative += r.quantityKg;
-    return {
+  const actualPoints: ChartPoint[] = sorted.reduce<ChartPoint[]>((acc, r) => {
+    const previousCumulative = acc.length > 0 ? (acc[acc.length - 1].actual ?? 0) : 0;
+    acc.push({
       label: new Date(r.date).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
-      actual: parseFloat(cumulative.toFixed(1)),
-    };
-  });
+      actual: parseFloat((previousCumulative + r.quantityKg).toFixed(1)),
+    });
+    return acc;
+  }, []);
 
   // ── Projection: from today to finish, weekly intervals ────────────────────
   const now = new Date();
