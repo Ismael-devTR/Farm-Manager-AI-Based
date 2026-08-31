@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, useCallback } from "react";
+import { useActionState, useState, useCallback } from "react";
 import { updateBatch } from "@/lib/actions/batch";
 import { useDict } from "@/components/LocaleProvider";
 import EditModal from "@/components/EditModal";
@@ -30,9 +30,11 @@ export default function EditBatchButton({ data, className }: Props) {
   const action = updateBatch.bind(null, data.id);
   const [state, formAction, pending] = useActionState(action, {});
 
-  useEffect(() => {
+  const [handledState, setHandledState] = useState(state);
+  if (state !== handledState) {
+    setHandledState(state);
     if (state?.success) close();
-  }, [state?.success, close]);
+  }
 
   const cls = "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500";
 
